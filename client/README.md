@@ -1,80 +1,58 @@
-# HMCTS Task Manager Client
+# HMCTS Task Manager client
 
-Frontend React application for the HMCTS Task Manager.
+React frontend for [HMCTS Task Manager](../README.md). Sign-in, the landing page, and the task board live here. Tasks are loaded from the Express API. Profiles are read and written in Cloud Firestore from the browser.
 
-## Deployment to Render
+The repository guides are the source of truth:
 
-### Prerequisites
+- [Getting started](../README.md#getting-started)
+- [Development](../docs/development.md)
+- [Deployment](../docs/deployment.md)
 
-- A [Render](https://render.com) account
-- Firebase project with Authentication enabled (same as used for the backend)
+## Scripts
 
-### Deploying to Render
+From this directory:
 
-1. Create a new Static Site in Render:
-   - Go to your Render dashboard
-   - Click **New** and select **Static Site**
-   - Connect your GitHub repository
+| Command | What it does |
+| --- | --- |
+| `npm start` | Development server at [http://localhost:3000](http://localhost:3000). API calls go to `http://localhost:5000/api` |
+| `npm run build` | Writes `build/`. That bundle calls `https://moj-ifz0.onrender.com/api` |
+| `npm test` | Jest via Create React App. No test files are checked in |
 
-2. Configure the site:
-   - **Name**: Choose a name (e.g., "hmcts-task-manager")
-   - **Branch**: Select your main branch
-   - **Build Command**: `npm install && npm run build`
-   - **Publish Directory**: `build`
+`taskService.js` chooses the API host from `NODE_ENV`. It does not read `REACT_APP_API_URL`.
 
-3. Add environment variables:
-   - `REACT_APP_FIREBASE_API_KEY`: Your Firebase API key
-   - `REACT_APP_FIREBASE_AUTH_DOMAIN`: Your Firebase auth domain
-   - `REACT_APP_FIREBASE_PROJECT_ID`: Your Firebase project ID
-   - `REACT_APP_FIREBASE_STORAGE_BUCKET`: Your Firebase storage bucket
-   - `REACT_APP_FIREBASE_MESSAGING_SENDER_ID`: Your Firebase messaging sender ID
-   - `REACT_APP_FIREBASE_APP_ID`: Your Firebase app ID
-   - `REACT_APP_FIREBASE_MEASUREMENT_ID`: Your Firebase measurement ID
+## Environment
 
-4. Click **Create Static Site**
+Copy the Firebase web config into `.env`. Do not commit it.
 
-### Connecting to the Backend API
+```bash
+REACT_APP_FIREBASE_API_KEY=
+REACT_APP_FIREBASE_AUTH_DOMAIN=
+REACT_APP_FIREBASE_PROJECT_ID=
+REACT_APP_FIREBASE_STORAGE_BUCKET=
+REACT_APP_FIREBASE_MESSAGING_SENDER_ID=
+REACT_APP_FIREBASE_APP_ID=
+REACT_APP_FIREBASE_MEASUREMENT_ID=
+```
 
-The application is configured to automatically connect to:
-- `http://localhost:5000/api` in development
-- `https://moj-ifz0.onrender.com/api` in production
+`.env.example` lists extra security and monitoring keys. The pages do not read them. Details are in [docs/development.md](../docs/development.md).
 
-If you deploy the backend to a different URL, update the API URL in `src/services/taskService.js`.
+## Render static site
 
-## Local Development
+| Setting | Value |
+| --- | --- |
+| Root directory | `client` |
+| Build command | `npm install && npm run build` |
+| Publish directory | `build` |
 
-1. Clone the repository
-2. Install dependencies:
-   ```
-   npm install
-   ```
-3. Create a `.env` file with your Firebase configuration:
-   ```
-   REACT_APP_FIREBASE_API_KEY=your_firebase_api_key
-   REACT_APP_FIREBASE_AUTH_DOMAIN=your_firebase_auth_domain
-   REACT_APP_FIREBASE_PROJECT_ID=your_firebase_project_id
-   REACT_APP_FIREBASE_STORAGE_BUCKET=your_firebase_storage_bucket
-   REACT_APP_FIREBASE_MESSAGING_SENDER_ID=your_firebase_messaging_sender_id
-   REACT_APP_FIREBASE_APP_ID=your_firebase_app_id
-   REACT_APP_FIREBASE_MEASUREMENT_ID=your_firebase_measurement_id
-   ```
-4. Start the development server:
-   ```
-   npm start
-   ```
+Set the `REACT_APP_FIREBASE_*` variables in Render before the build. Create React App inlines them. Changing one later means rebuilding.
 
-## Features
+The production API host is hardcoded. Update `src/services/taskService.js` if the API is not `https://moj-ifz0.onrender.com`, then rebuild. Add the site's origin to Firebase Authentication authorized domains, and to the CORS list in `server/server.js` if it is not `https://hmcts.onrender.com`.
 
-- User authentication (login, registration, password reset)
-- Task management (create, read, update, delete)
-- Task assignment to users
-- Task filtering and sorting
-- Responsive design
+## What the UI includes
 
-## Technologies
+- Landing page with email/password registration, email/password sign-in, and Google sign-in
+- Task list with search, status filter, and sort
+- Create, edit, delete, assign, and change status
+- Activity log and profile (name, role label, task counts)
 
-- React.js
-- Firebase Authentication
-- Firebase Firestore (via backend API)
-- React Router
-- CSS Modules
+The MFA fields on the login form are not connected to Firebase. See the root README.

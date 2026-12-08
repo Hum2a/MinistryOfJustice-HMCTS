@@ -1,325 +1,207 @@
 # HMCTS Task Manager
 
-<div align="center">
+**Casework tasks, with an owner, a due date, and a record of who changed them.**
 
-![Ministry of Justice](client/public/Ministry_of_Justice_logo.svg_.png)
+[![React](https://img.shields.io/badge/React-18.2-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-FFCA28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com/)
+[![Express](https://img.shields.io/badge/Express-4.18-000000?style=flat-square&logo=express&logoColor=white)](https://expressjs.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 
-<br>
+HMCTS Task Manager is a small web app for creating and tracking casework tasks. A React client handles sign-in and the task board. An Express API stores tasks in Cloud Firestore and checks a Firebase ID token on every request. Profiles, including task counts, live in Firestore and are read directly by the client.
 
-[![React](https://img.shields.io/badge/React-18.2.0-61DAFB?style=flat-square&logo=react)](https://reactjs.org/)
-[![Firebase](https://img.shields.io/badge/Firebase-9.22.0-FFCA28?style=flat-square&logo=firebase)](https://firebase.google.com/)
-[![Express](https://img.shields.io/badge/Express-Latest-000000?style=flat-square&logo=express)](https://expressjs.com/)
-[![Node.js](https://img.shields.io/badge/Node.js-Latest-339933?style=flat-square&logo=node.js)](https://nodejs.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](https://opensource.org/licenses/MIT)
+Humza Butt ([Hum2a](https://github.com/Hum2a)) maintains this repository. The interface uses Ministry of Justice branding. It is not an official HM Courts & Tribunals Service product.
 
-*A modern task management application designed specifically for HMCTS caseworkers*
+There is no public demo at the moment. The hosts named in the client and in `humans.txt` (`hmcts.onrender.com` and `moj-ifz0.onrender.com`) respond with `Not Found`. Screenshots below are from the app itself.
 
-[Features](#features) • [Getting Started](#getting-started) • [Architecture](#architecture) • [Security](#security) • [API Documentation](#api-documentation) • [Contributing](#contributing)
+## Contents
 
-</div>
+- [Screenshots](#screenshots)
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Scripts](#scripts)
+- [Project structure](#project-structure)
+- [Deployment](#deployment)
+- [Further reading](#further-reading)
+- [Contributing](#contributing)
+- [Licence](#licence)
+- [Contact](#contact)
 
-## Overview
+## Screenshots
 
-HMCTS Task Manager is a comprehensive task management solution built to streamline casework workflows. It enables caseworkers to efficiently create, track, and manage tasks, improving productivity and collaboration across teams.
+| Landing page | Task board |
+|:---:|:---:|
+| ![Landing page with Ministry of Justice branding, feature cards, and Get Started](client/public/landingpage.png) | ![Task board with search, status filter, and two task cards](client/public/TaskPage.png) |
 
-The application features a modern React frontend, a secure Node.js/Express backend, and leverages Firebase for authentication and data storage. It implements industry-standard security practices and provides a responsive, intuitive user interface.
-
-<details>
-<summary><strong>📸 Screenshots</strong></summary>
-<br>
-
-| Landing Page | Task Dashboard | Task Creation | User Profile |
-|:-------------------------:|:-------------------------:|:-------------------------:|:-------------------------:|
-| ![Landing Page](/client/public/landingpage.png) | ![Task Dashboard](/client/public/TaskPage.png) | ![Task Creation](/client/public/TaskCreation.png) | ![User Profile](/client/public/Profile.png) |
-
-</details>
+| New task | Profile |
+|:---:|:---:|
+| ![Task creation form](client/public/TaskCreation.png) | ![User profile with task statistics](client/public/Profile.png) |
 
 ## Features
 
-- **Comprehensive Task Management**
-  - Create, update, and delete tasks
-  - Assign tasks to specific users
-  - Set due dates and times for task completion
-  - Track task status (Pending, In Progress, Completed)
-  - Full task history with activity logs
+- Email and password registration and sign-in, plus Google sign-in, through Firebase Authentication.
+- A landing page at `/` and a task board at `/tasks`. The board is wrapped in a route guard and sends signed-out visitors back to `/`.
+- Create, edit, and delete tasks. Each task has a title, description, due date, optional due time, and a status of Pending, In Progress, or Completed.
+- Assign a task to one or more people from the `users` collection.
+- Search titles, descriptions, and statuses. Filter by status. Sort by due date or status.
+- An activity log on each task for create, update, status change, and delete.
+- A profile panel with name, email, a role label (User, Manager, or Admin), and counts of tasks created, assigned, and completed.
+- Sign out from the task board.
 
-- **Advanced User Interface**
-  - Intuitive dashboard with filtering and sorting options
-  - Responsive design for all device sizes
-  - Search functionality to quickly find tasks
-  - Real-time updates for collaborative environments
+A few things in the UI are not wired through:
 
-- **Robust Authentication**
-  - Email and password authentication
-  - Google single sign-on integration
-  - Multi-factor authentication support
-  - Role-based authorization (User, Manager, Admin)
+- The sign-in form can show a multi-factor step, and `otpauth` is imported, but `authService.login` never asks for a second factor and `authService.verifyMFA` is not defined. `securityConfig.auth.mfa.enabled` is `false`.
+- The profile stores a role. Nothing on the API checks that role.
+- `client/src/services/apiService.js` and `monitoringService.js` are not used by the pages. Task calls go through `taskService.js` and `fetch`.
 
-- **User Profiles**
-  - View and edit user information
-  - Track task statistics
-  - Manage user roles and permissions
-  - Profile picture upload support
+## Tech stack
 
-- **Security & Compliance**
-  - Content Security Policy implementation
-  - HTTPS enforcement
-  - CSRF protection
-  - Secure authentication flows
-  - GDPR-compliant data handling
+| Layer | What it uses |
+| --- | --- |
+| Client | React 18, React Router 6, Create React App 5 (`react-scripts`) |
+| Sign-in and profiles | Firebase Authentication and Cloud Firestore (client SDK 9) |
+| API | Express 4, `firebase-admin` 11, Firestore |
+| Styling | Plain CSS (`LandingPage.css`, `TaskManager.css`) and Inter from Google Fonts |
 
-## Getting Started
+`mongoose` is listed in `server/package.json` and is not used. `styled-components` and `axios` are client dependencies. The pages do not import them. `axios` is only referenced by the unused `apiService`.
+
+## Getting started
 
 ### Prerequisites
 
-- Node.js (v14.x or higher)
-- npm (v6.x or higher)
-- Firebase account
-- Git
+- Node.js 18 or later, and npm
+- A Firebase project with Email/Password and Google sign-in enabled, and Cloud Firestore
+- A Firebase Admin SDK service account for the API (keep the JSON out of git)
 
-### Installation
-
-1. Clone the repository:
+### Install
 
 ```bash
-git clone https://github.com/your-organization/hmcts-task-manager.git
-cd hmcts-task-manager
+git clone https://github.com/Hum2a/MinistryOfJustice-HMCTS.git
+cd MinistryOfJustice-HMCTS
+
+cd client && npm install
+cd ../server && npm install
 ```
 
-2. Set up environment variables:
+### Environment variables
 
-Create a `.env` file in both the client and server directories with the following variables:
+Create `client/.env` and `server/.env`. Use placeholders. Do not commit either file, and do not paste a real service-account key into the repository.
 
-<details>
-<summary><strong>Client Environment Variables</strong></summary>
+**Client** (`client/.env`). `client/src/firebase/firebase.js` reads these. A commented template is in `client/.env.example`. Most of the keys in that example (monitoring, encryption, rate limits) are not read by the running pages.
 
+```bash
+REACT_APP_FIREBASE_API_KEY=
+REACT_APP_FIREBASE_AUTH_DOMAIN=
+REACT_APP_FIREBASE_PROJECT_ID=
+REACT_APP_FIREBASE_STORAGE_BUCKET=
+REACT_APP_FIREBASE_MESSAGING_SENDER_ID=
+REACT_APP_FIREBASE_APP_ID=
+REACT_APP_FIREBASE_MEASUREMENT_ID=
 ```
-REACT_APP_FIREBASE_API_KEY=your_firebase_api_key
-REACT_APP_FIREBASE_AUTH_DOMAIN=your_firebase_auth_domain
-REACT_APP_FIREBASE_PROJECT_ID=your_firebase_project_id
-REACT_APP_FIREBASE_STORAGE_BUCKET=your_firebase_storage_bucket
-REACT_APP_FIREBASE_MESSAGING_SENDER_ID=your_firebase_messaging_sender_id
-REACT_APP_FIREBASE_APP_ID=your_firebase_app_id
-REACT_APP_API_URL=http://localhost:5000/api
-```
-</details>
 
-<details>
-<summary><strong>Server Environment Variables</strong></summary>
+`taskService.js` does not read `REACT_APP_API_URL`. In development it calls `http://localhost:5000/api`. A production build calls `https://moj-ifz0.onrender.com/api`.
 
-```
+**Server** (`server/.env`). See `server/.env.example`.
+
+```bash
 PORT=5000
 NODE_ENV=development
-FIREBASE_DATABASE_URL=your_firebase_database_url
-```
-</details>
-
-3. Install dependencies:
-
-```bash
-# Install client dependencies
-cd client
-npm install
-
-# Install server dependencies
-cd ../server
-npm install
+FIREBASE_DATABASE_URL=https://your-project-id.firebaseio.com
+# Production: the whole service-account JSON on one line.
+# Leave empty in development if you use the local file described below.
+FIREBASE_SERVICE_ACCOUNT=
 ```
 
-4. Add Firebase service account:
+`CLIENT_URL` is in the example file. `server.js` does not read it. Allowed browser origins are hardcoded as `http://localhost:3000` and `https://hmcts.onrender.com`.
 
-Place your Firebase Admin SDK service account key in the `server` directory as `ministryofjustice-c0344-firebase-adminsdk-fbsvc-29d8f0a066.json`.
+If `FIREBASE_SERVICE_ACCOUNT` is empty, the process loads a local Admin SDK JSON file. The filename is hardcoded in `server/server.js`. `server/.gitignore` ignores `*.json`, so that key stays on your machine. The process exits if neither the variable nor the file can be loaded.
 
-5. Start the development servers:
+### Run
+
+Use two terminals, from the repository root.
 
 ```bash
-# Start the backend server
+# API
 cd server
-npm start
+node server.js
 
-# In a separate terminal, start the client
+# Client
 cd client
 npm start
 ```
 
-6. Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000). Register an account, then open the task board.
 
-## Branding Assets
+`npm start` inside `server/` runs `node src/server.js`. That path is not the API entry point. The file that listens is `server/server.js`, so start it with `node server.js`. `npm run dev` has the same mismatch (`nodemon src/server.js`).
 
-The application includes a comprehensive set of branding assets:
+## Scripts
 
-### Logos & Icons
+| Where | Command | What it does |
+| --- | --- | --- |
+| `client/` | `npm start` | Development server on port 3000 |
+| `client/` | `npm run build` | Production build in `client/build` |
+| `client/` | `npm test` | Create React App's Jest runner. No test files are checked in |
+| `client/` | `npm run eject` | Ejects Create React App. One way, and not required |
+| `server/` | `node server.js` | Starts the API on `PORT` or 5000 |
+| `server/` | `npm start` | Points at `src/server.js`, which is not in this repo |
+| `server/` | `npm run dev` | Nodemon against that same missing path |
+| `server/` | `npm test` | Jest. No test files are checked in |
 
-- **Ministry of Justice Logo**: Used on landing page and official documents
-- **Application Icons**: Available in multiple sizes for different platforms
-  - `logo192.png` - Used by React and for smaller displays
-  - `logo512.png` - Used for larger displays and splash screens
+There is no root `package.json`, and no `lint` or `format` script in either package.
 
-### Favicon Package
-
-A complete favicon package is included for cross-platform support:
-
-| File | Size | Purpose |
-|------|------|---------|
-| favicon.ico | 16x16, 32x32 | Standard browser favicon |
-| favicon-16x16.png | 16x16 | Small devices and fallback |
-| favicon-32x32.png | 32x32 | Standard size for most browsers |
-| apple-touch-icon.png | 180x180 | iOS home screen icon |
-| android-chrome-192x192.png | 192x192 | Android home screen icon |
-| android-chrome-512x512.png | 512x512 | Android splash screen |
-
-### Using the Branding Assets
-
-If you need to incorporate these assets in additional locations:
-
-```html
-<!-- Basic favicon -->
-<link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-
-<!-- iOS specific -->
-<link rel="apple-touch-icon" href="%PUBLIC_URL%/apple-touch-icon.png" />
-
-<!-- Android specific -->
-<link rel="icon" type="image/png" sizes="192x192" href="%PUBLIC_URL%/android-chrome-192x192.png" />
-<link rel="icon" type="image/png" sizes="512x512" href="%PUBLIC_URL%/android-chrome-512x512.png" />
-```
-
-## Architecture
-
-### Frontend Architecture
-
-HMCTS Task Manager utilizes a modern React architecture with the following key components:
+## Project structure
 
 ```
-client/
-├── public/          # Static files
-├── src/
-│   ├── components/  # Reusable UI components
-│   ├── context/     # React context providers
-│   ├── firebase/    # Firebase configuration
-│   ├── pages/       # Page components
-│   ├── services/    # API and business logic services
-│   ├── styles/      # CSS styles
-│   ├── config/      # Application configurations
-│   ├── App.js       # Main application component
-│   └── index.js     # Application entry point
+.
+├── client
+│   ├── public            Static files, icons, and screenshots
+│   └── src
+│       ├── components    Profile modal, route guard, login and register
+│       ├── config        Password rules and sanitising helpers
+│       ├── context       Auth context
+│       ├── firebase      Client Firebase init
+│       ├── pages         Landing page and task board
+│       ├── services      Auth, users, tasks (plus unused API and monitoring helpers)
+│       └── styles
+├── server
+│   ├── server.js         Express app, auth middleware, task routes
+│   └── src/firebase      Unused client-style Firebase init
+├── docs                  Architecture, development, deployment, API
+├── CONTRIBUTING.md
+├── SECURITY.md
+└── SUPPORT.md
 ```
 
-### Backend Architecture
+## Deployment
 
-The backend follows a RESTful API design pattern:
+The app is set up as two Render services: a static site for `client/` and a Node web service whose root is `server/`. Full steps, including the environment variables each service needs and the CORS allow-list, are in [docs/deployment.md](docs/deployment.md).
 
-```
-server/
-├── config/          # Configuration files
-├── controllers/     # Route handlers
-├── middleware/      # Express middleware
-├── services/        # Business logic
-├── utils/           # Utility functions
-└── server.js        # Entry point
-```
+Shorter notes live in [client/README.md](client/README.md) and [server/README.md](server/README.md).
 
-### Data Flow Diagram
+Bind the API to the platform port. `server.js` uses `process.env.PORT || 5000`. Render sets `PORT` for you. The filesystem on Render is ephemeral, so the Admin SDK key has to arrive through `FIREBASE_SERVICE_ACCOUNT`, not as a file copied onto the instance.
 
-```mermaid
-graph TD
-    A[User Interface] --> B[React Component]
-    B --> C[React Context]
-    C --> D[Service Layer]
-    D --> E[API Service]
-    E --> F[Express Backend]
-    F --> G[Firebase Auth]
-    F --> H[Firestore Database]
-```
+## Further reading
 
-## Security
-
-HMCTS Task Manager implements numerous security measures:
-
-- **Authentication & Authorization**
-  - Firebase Authentication with secure token validation
-  - Role-based access control (RBAC)
-  - Session management with secure token handling
-
-- **Data Protection**
-  - HTTPS enforcement
-  - Input validation and sanitization
-  - Parameter validation to prevent injection attacks
-
-- **Frontend Security**
-  - Content Security Policy (CSP)
-  - Secure cookie settings
-  - XSS protection
-
-- **API Security**
-  - Rate limiting
-  - Request validation
-  - CORS configuration
-
-- **Infrastructure Security**
-  - Secrets management
-  - Dependency security scanning
-  - Regular security updates
-
-## API Documentation
-
-### Authentication Endpoints
-
-| Method | Endpoint | Description | Authentication Required |
-|--------|----------|-------------|------------------------|
-| POST   | `/api/login` | User login | No |
-| POST   | `/api/register` | User registration | No |
-| POST   | `/api/logout` | User logout | Yes |
-| GET    | `/api/verify-token` | Verify authentication token | Yes |
-
-### Task Endpoints
-
-| Method | Endpoint | Description | Authentication Required |
-|--------|----------|-------------|------------------------|
-| GET    | `/api/tasks` | Get all tasks | Yes |
-| GET    | `/api/tasks/:id` | Get task by ID | Yes |
-| POST   | `/api/tasks` | Create a new task | Yes |
-| PUT    | `/api/tasks/:id` | Update a task | Yes |
-| DELETE | `/api/tasks/:id` | Delete a task | Yes |
-| PATCH  | `/api/tasks/:id/status` | Update task status | Yes |
-
-### User Endpoints
-
-| Method | Endpoint | Description | Authentication Required |
-|--------|----------|-------------|------------------------|
-| GET    | `/api/users` | Get all users | Yes |
-| GET    | `/api/users/:id` | Get user by ID | Yes |
-| PUT    | `/api/users/:id` | Update user information | Yes |
-| GET    | `/api/users/:id/stats` | Get user statistics | Yes |
+- [Architecture](docs/architecture.md) — how a task moves from the form to Firestore
+- [Development](docs/development.md) — local setup, Firebase console, and the script mismatch
+- [Deployment](docs/deployment.md) — Render static site and web service
+- [API](docs/api.md) — the six task routes and the token they expect
+- [Security baseline notes](docs/security-baseline.md) — an older draft of controls this codebase does not implement
 
 ## Contributing
 
-We welcome contributions to HMCTS Task Manager! Please see our [Contributing Guide](CONTRIBUTING.md) for more information.
+Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). The default branch is `master`.
 
-### Development Workflow
+Security reports go through [SECURITY.md](SECURITY.md), not a public issue.
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit your changes: `git commit -m 'Add amazing feature'`
-4. Push to the branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
+## Licence
 
-### Code Style
+This repository does not include a licence file. `server/package.json` contains `"license": "ISC"`, which is package metadata only and is not a grant of rights to the rest of the project.
 
-This project uses ESLint for code linting. Please run `npm run lint` before submitting a pull request.
+Until Humza Butt adds a licence, do not assume you can copy, modify, or redistribute this code. The Ministry of Justice logo in `client/public` is a third-party mark and is not covered by any licence you might add later for the source.
 
-## 📄 License
+## Contact
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Humza Butt — GitHub [@Hum2a](https://github.com/Hum2a)
 
-## 📧 Contact
-
-For any questions or support, please contact [your-email@example.com](mailto:your-email@example.com).
-
----
-
-<div align="center">
-
-Developed with ❤️ by the Ministry of Justice Digital Team
-
-</div>
+Questions about running the app: [SUPPORT.md](SUPPORT.md).
