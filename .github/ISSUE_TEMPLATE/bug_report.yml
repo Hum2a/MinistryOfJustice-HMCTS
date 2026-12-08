@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in HMCTS Task Manager does not match the documented behaviour
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. Leave out `.env` values, Firebase private keys, ID tokens, and anything from a real case.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened
+      description: What did you expect, and what happened instead?
+      placeholder: Creating a task with a due time returns 400, and the card never appears.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Commands or clicks, from a clean start if you can.
+      placeholder: |
+        1. `node server.js` in `server/` and `npm start` in `client/`
+        2. Sign in and open /tasks
+        3. Submit the new-task form with a time set
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: What you ran it on. No secrets.
+      placeholder: |
+        - Client, server, or both
+        - Node version
+        - Browser
+        - Local, or a host you deployed yourself
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste the relevant error. Redact emails if you prefer, and always redact tokens.
+      render: text

@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest a change to HMCTS Task Manager
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a personal project maintained by Humza Butt. A request is welcome; it may not be built.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who is stuck, and what are they trying to do?
+      placeholder: Assignees cannot see which tasks are theirs without opening every card.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should change in the client, the API, or Firestore?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other approaches you considered, if any.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Area
+      options:
+        - label: Client (React)
+        - label: API (Express)
+        - label: Firebase / Firestore
+        - label: Documentation

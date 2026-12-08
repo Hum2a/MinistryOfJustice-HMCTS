@@ -1,252 +1,43 @@
-# Security Policy
+# Security policy
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-If you discover a security vulnerability within this project, please send an email to security@yourdomain.com. All security vulnerabilities will be promptly addressed.
+Please report vulnerabilities privately to Humza Butt ([Hum2a](https://github.com/Hum2a)).
 
-Please include the following information in your report:
+Use GitHub private vulnerability reporting:
 
-- Type of vulnerability
-- Location of the vulnerability
-- Steps to reproduce
-- Potential impact
-- Suggested fix (if any)
+[https://github.com/Hum2a/MinistryOfJustice-HMCTS/security/advisories/new](https://github.com/Hum2a/MinistryOfJustice-HMCTS/security/advisories/new)
 
-## Security Measures Implemented
+If that form is unavailable, open a private GitHub contact with [Hum2a](https://github.com/Hum2a). Do not open a public issue, and do not include live tokens, service-account JSON, or `.env` contents in the report. Describe the affected path, the impact, and enough detail to reproduce it.
 
-### 1. Authentication & Authorization
+`client/public/.well-known/security.txt` lists `security@hmcts.onrender.com`. That mailbox is not a confirmed contact for this repository. Use the GitHub link above.
 
-- Multi-Factor Authentication (MFA) support
-- Strong password policies
-- JWT-based authentication with refresh tokens
-- Account lockout after failed attempts
-- Session management with secure token rotation
+## What this app actually does
 
-### 2. Data Protection
+These are properties of the code in this repository, not a promise about a hosted environment.
 
-- End-to-end encryption for sensitive data
-- Data masking for sensitive information
-- Secure data transmission over HTTPS
-- Regular data backups with encryption
-- Proper data deletion procedures
+- Sign-in is Firebase Authentication (email/password and Google). The API does not issue its own passwords or sessions.
+- Task routes require `Authorization: Bearer <Firebase ID token>` and check it with `firebase-admin` `verifyIdToken`.
+- Registration checks password length (at least 8 characters) and `securityUtils.validatePassword` (upper case, lower case, a number, and a symbol).
+- `securityUtils.sanitizeInput` strips `<` and `>` from strings it is asked to clean. Task fields are stored as submitted by the API.
+- CORS allows `http://localhost:3000` and `https://hmcts.onrender.com`.
 
-### 3. API Security
+## What it does not do
 
-- Rate limiting to prevent abuse
-- Input validation and sanitization
-- CORS configuration
-- API key rotation
-- Request/Response validation
+An earlier `SECURITY.md` described rate limits, JWT refresh tokens, bcrypt, helmet, CSRF enforcement, account lockout, encrypted backups, a WAF, and mandatory MFA. Those controls are not implemented here. The draft is kept, with that warning, in [docs/security-baseline.md](docs/security-baseline.md).
 
-### 4. Frontend Security
+In particular:
 
-- Content Security Policy (CSP)
-- XSS protection
-- CSRF protection
-- Secure cookie attributes
-- Frame protection (Clickjacking prevention)
+- Multi-factor authentication is not active. The login form has an MFA step, `otpauth` is imported and unused, and `securityConfig.auth.mfa.enabled` is `false`.
+- Profile roles (User, Manager, Admin) are labels in Firestore. The API does not check them.
+- The API has no rate limiting and no security-header middleware.
+- `taskService` logs request bodies in the browser console.
 
-### 5. Monitoring & Logging
+## Supported versions
 
-- Security event logging
-- Performance monitoring
-- Error tracking
-- Real-time security alerts
-- Audit trails for sensitive actions
+There are no versioned releases. Security fixes land on `master`.
 
-### 6. Infrastructure Security
-
-- Regular security updates
-- Network security configuration
-- DDoS protection
-- Web Application Firewall (WAF)
-- Regular security scans
-
-## Security Headers
-
-The application implements the following security headers:
-
-```http
-Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' http://localhost:* https://ministryofjustice-c0344.firebaseio.com; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests; block-all-mixed-content;
-X-Content-Type-Options: nosniff
-X-Frame-Options: DENY
-X-XSS-Protection: 1; mode=block
-Referrer-Policy: strict-origin-when-cross-origin
-Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-Permissions-Policy: accelerometer=(), ambient-light-sensor=(), autoplay=(), battery=(), camera=(), cross-origin-isolated=(), display-capture=(), document-domain=(), encrypted-media=(), execution-while-not-rendered=(), execution-while-out-of-viewport=(), fullscreen=(), geolocation=(), gyroscope=(), keyboard-map=(), magnetometer=(), microphone=(), midi=(), navigation-override=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), sync-xhr=(), usb=(), web-share=(), xr-spatial-tracking=()
-```
-
-## Password Policy
-
-Passwords must meet the following requirements:
-- Minimum length of 12 characters
-- Must contain at least one uppercase letter
-- Must contain at least one lowercase letter
-- Must contain at least one number
-- Must contain at least one special character
-- Cannot be a commonly used password
-- Must be changed every 90 days
-- Cannot reuse the last 5 passwords
-
-## MFA Requirements
-
-Multi-Factor Authentication is required for:
-- Initial account setup
-- Login from new devices
-- Password changes
-- Security-sensitive operations
-
-## Rate Limiting
-
-The application implements the following rate limits:
-- API requests: 100 requests per 15 minutes per IP
-- Login attempts: 5 attempts per 15 minutes per IP
-- Password reset requests: 3 requests per 24 hours per account
-
-## Monitoring Thresholds
-
-The application monitors and alerts on:
-- Failed login attempts (threshold: 10 attempts)
-- Error rates (threshold: 5%)
-- Response times (threshold: 5000ms)
-- Security events (real-time alerts)
-
-## Backup Policy
-
-- Frequency: Daily
-- Retention: 30 days
-- Encryption: AES-256-GCM
-- Testing: Monthly backup restoration tests
-
-## Incident Response
-
-1. **Detection & Analysis**
-   - Monitor security events
-   - Analyze potential threats
-   - Determine severity and impact
-
-2. **Containment**
-   - Isolate affected systems
-   - Block malicious activity
-   - Preserve evidence
-
-3. **Eradication**
-   - Remove threat
-   - Patch vulnerabilities
-   - Update security measures
-
-4. **Recovery**
-   - Restore systems
-   - Verify security
-   - Monitor for recurrence
-
-5. **Post-Incident**
-   - Document incident
-   - Update security measures
-   - Train team members
-
-## Security Contacts
-
-- Security Team: security@yourdomain.com
-- Emergency Contact: emergency@yourdomain.com
-- Bug Reports: bugs@yourdomain.com
-
-## Regular Security Tasks
-
-### Daily
-- Monitor security logs
-- Review failed login attempts
-- Check system performance
-
-### Weekly
-- Review security events
-- Update security patches
-- Check backup integrity
-
-### Monthly
-- Security system audit
-- Update security documentation
-- Review access controls
-
-### Quarterly
-- Penetration testing
-- Security training
-- Policy review
-
-## Compliance
-
-This application adheres to:
-- GDPR requirements
-- OWASP security standards
-- Industry best practices
-- Local data protection laws
-
-## Security Tools
-
-The application uses the following security tools:
-- JWT for authentication
-- bcrypt for password hashing
-- crypto for encryption
-- helmet for security headers
-- rate-limiter for API protection
-- winston for secure logging
-
-## Version Control Security
-
-- Signed commits required
-- Protected main branch
-- Required code reviews
-- Automated security checks
-- Dependency vulnerability scanning
-
-## Development Security Guidelines
-
-1. **Code Security**
-   - Input validation
-   - Output encoding
-   - Secure dependencies
-   - Code reviews
-   - Security testing
-
-2. **Data Security**
-   - Encryption at rest
-   - Secure transmission
-   - Data minimization
-   - Access controls
-   - Regular audits
-
-3. **API Security**
-   - Authentication
-   - Rate limiting
-   - Input validation
-   - Error handling
-   - Logging
-
-4. **Infrastructure Security**
-   - Secure configuration
-   - Regular updates
-   - Access control
-   - Monitoring
-   - Backup procedures
-
-## Security Update Process
-
-1. **Identification**
-   - Monitor security advisories
-   - Review dependencies
-   - Check for vulnerabilities
-
-2. **Assessment**
-   - Evaluate impact
-   - Determine urgency
-   - Plan mitigation
-
-3. **Implementation**
-   - Test updates
-   - Deploy changes
-   - Verify fixes
-
-4. **Documentation**
-   - Update changelog
-   - Notify stakeholders
-   - Update documentation 
+| Branch | Receives fixes |
+| --- | --- |
+| `master` | Yes |
+| anything else | No |
